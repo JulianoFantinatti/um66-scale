@@ -28,7 +28,7 @@ A balança transmite apenas por **BLE Broadcast passivo (`ADV_NONCONN_IND`)**, s
 
 ## Instalação
 
-Baixe o arquivo **`UM66-Scale-debug.apk`** na página de **Releases** deste repositório e instale no seu aparelho Android (habilitando *"Instalar apps desconhecidos"* para o navegador/gerenciador de arquivos se solicitado).
+Compile o APK com `./gradlew assembleDebug` (veja abaixo) e transfira `app/build/outputs/apk/debug/app-debug.apk` para o seu aparelho Android, habilitando *"Instalar apps desconhecidos"* para o navegador/gerenciador de arquivos se solicitado.
 
 ## Build e Testes
 
