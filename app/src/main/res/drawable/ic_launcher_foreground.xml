@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Corpo quadrado arredondado da balança UM66 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,26 L74,26 C79,26 82,29 82,34 L82,74 C82,79 79,82 74,82 L34,82 C29,82 26,79 26,74 L26,34 C26,29 29,26 34,26 Z" />
+    <!-- Visor LCD -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M39,34 L69,34 C71,34 72,35 72,37 L72,46 C72,48 71,49 69,49 L39,49 C37,49 36,48 36,46 L36,37 C36,35 37,34 39,34 Z" />
+    <!-- Arco indicador no visor -->
+    <path
+        android:strokeColor="#2DD4BF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M45,44 A10,10 0 0,1 63,44" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M54,44 L58,38" />
+    <!-- 4 eletrodos metálicos -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M39,55m-4,0a4,4 0,1 0,8 0a4,4 0,1 0,-8 0" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M69,55m-4,0a4,4 0,1 0,8 0a4,4 0,1 0,-8 0" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M39,71m-4,0a4,4 0,1 0,8 0a4,4 0,1 0,-8 0" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M69,71m-4,0a4,4 0,1 0,8 0a4,4 0,1 0,-8 0" />
+</vector>
