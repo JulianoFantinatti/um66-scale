@@ -8,16 +8,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -25,6 +27,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -45,13 +48,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.um66scale.app.UM66ScaleApplication
 import com.um66scale.app.ble.BleScaleScanner
+import com.um66scale.app.domain.ThemeMode
 import com.um66scale.app.ui.theme.UM66ScaleTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 private enum class AppTab(val label: String, val icon: ImageVector) {
     WEIGH("Pesar", Icons.Default.MonitorWeight),
-    ANALYTICS("Evolução", Icons.Default.ShowChart),
+    ANALYTICS("Evolução", Icons.AutoMirrored.Filled.ShowChart),
     HISTORY("Histórico", Icons.Default.History),
     SETTINGS("Ajustes", Icons.Default.Settings)
 }
@@ -70,21 +74,41 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            UM66ScaleTheme {
-                UM66ScaleAppRoot(viewModel = viewModel)
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val systemDark = isSystemInDarkTheme()
+            val resolvedDark = when (uiState.prefs.themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+                ThemeMode.SYSTEM -> systemDark
+            }
+            UM66ScaleTheme(darkTheme = resolvedDark) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                    contentColor = MaterialTheme.colorScheme.onBackground
+                ) {
+                    UM66ScaleAppRoot(
+                        viewModel = viewModel,
+                        uiState = uiState,
+                        isDarkTheme = resolvedDark
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun UM66ScaleAppRoot(viewModel: MainViewModel) {
+private fun UM66ScaleAppRoot(
+    viewModel: MainViewModel,
+    uiState: AppUiState,
+    isDarkTheme: Boolean
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val openDetail by viewModel.openDetailMeasurement.collectAsStateWithLifecycle()
     var currentTab by remember { mutableStateOf(AppTab.WEIGH) }
 
@@ -220,6 +244,8 @@ private fun UM66ScaleAppRoot(viewModel: MainViewModel) {
     if (uiState.profiles.isEmpty()) {
         OnboardingScreen(
             pairedMac = uiState.prefs.pairedScaleMac,
+            isDarkTheme = isDarkTheme,
+            onToggleTheme = { viewModel.toggleLightDark(isDarkTheme) },
             onCreateFirstProfile = { name, sex, birthIso, heightCm, colorHex ->
                 viewModel.createProfile(name, sex, birthIso, heightCm, colorHex, false)
             }
@@ -228,9 +254,14 @@ private fun UM66ScaleAppRoot(viewModel: MainViewModel) {
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ) {
                 AppTab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = currentTab == tab,
@@ -250,6 +281,8 @@ private fun UM66ScaleAppRoot(viewModel: MainViewModel) {
             when (currentTab) {
                 AppTab.WEIGH -> WeighScreen(
                     uiState = uiState,
+                    isDarkTheme = isDarkTheme,
+                    onToggleTheme = { viewModel.toggleLightDark(isDarkTheme) },
                     onSelectProfile = viewModel::selectActiveProfile,
                     onRequestBlePermissions = {
                         blePermissionLauncher.launch(BleScaleScanner.requiredPermissions())
@@ -289,7 +322,8 @@ private fun UM66ScaleAppRoot(viewModel: MainViewModel) {
                         importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                     },
                     onSetDisplayUnit = viewModel::setDisplayUnit,
-                    onSetMismatchThreshold = viewModel::setMismatchThresholdKg
+                    onSetMismatchThreshold = viewModel::setMismatchThresholdKg,
+                    onSetThemeMode = viewModel::setThemeMode
                 )
             }
         }

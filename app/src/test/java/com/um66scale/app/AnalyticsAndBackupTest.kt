@@ -92,4 +92,19 @@ class AnalyticsAndBackupTest {
         assertEquals("João", restored.profiles.first().name)
         assertEquals("78:66:A5:F5:55:08", restored.measurements.first().scaleMac)
     }
+
+    @Test
+    fun brDateParsingHandlesDigitsAndSlashes() {
+        val d1 = com.um66scale.app.domain.FormatUtils.parseBrDigitsDate("05081990")
+        assertEquals(java.time.LocalDate.of(1990, 8, 5), d1)
+        assertEquals(
+            java.time.LocalDate.of(1990, 8, 5),
+            com.um66scale.app.domain.FormatUtils.parseBrDate("05/08/1990")
+        )
+        assertEquals(
+            java.time.LocalDate.of(1990, 8, 5),
+            com.um66scale.app.domain.FormatUtils.parseBrDate("5/8/1990")
+        )
+        assertEquals(null, com.um66scale.app.domain.FormatUtils.parseBrDigitsDate("32131990"))
+    }
 }

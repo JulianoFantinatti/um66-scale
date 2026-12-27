@@ -1,5 +1,6 @@
 package com.um66scale.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,11 +20,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.BluetoothSearching
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
-import androidx.compose.material.icons.filled.BluetoothSearching
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -72,6 +75,8 @@ import com.um66scale.app.ui.theme.bmiCategoryColor
 @Composable
 fun WeighScreen(
     uiState: AppUiState,
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit,
     onSelectProfile: (Long) -> Unit,
     onRequestBlePermissions: () -> Unit,
     onEnableBluetooth: () -> Unit,
@@ -153,19 +158,27 @@ fun WeighScreen(
                     }
                 }
 
-                IconButton(onClick = onTogglePauseScan) {
-                    Icon(
-                        imageVector = if (uiState.isScanPausedByUser) {
-                            Icons.Default.PlayArrow
-                        } else {
-                            Icons.Default.Pause
-                        },
-                        contentDescription = if (uiState.isScanPausedByUser) {
-                            "Retomar leitura BLE"
-                        } else {
-                            "Pausar leitura BLE"
-                        }
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onToggleTheme) {
+                        Icon(
+                            imageVector = if (isDarkTheme) Icons.Default.LightMode else Icons.Default.DarkMode,
+                            contentDescription = if (isDarkTheme) "Mudar para tema claro" else "Mudar para tema escuro"
+                        )
+                    }
+                    IconButton(onClick = onTogglePauseScan) {
+                        Icon(
+                            imageVector = if (uiState.isScanPausedByUser) {
+                                Icons.Default.PlayArrow
+                            } else {
+                                Icons.Default.Pause
+                            },
+                            contentDescription = if (uiState.isScanPausedByUser) {
+                                "Retomar leitura BLE"
+                            } else {
+                                "Pausar leitura BLE"
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -236,6 +249,7 @@ fun WeighScreen(
                     Card(
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -492,7 +506,11 @@ private fun LiveScaleCard(
 
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -514,7 +532,7 @@ private fun LiveScaleCard(
                     Icon(
                         imageVector = when (liveState) {
                             is LiveScaleUiState.AutoSaved -> Icons.Default.CheckCircle
-                            is LiveScaleUiState.Measuring -> Icons.Default.BluetoothSearching
+                            is LiveScaleUiState.Measuring -> Icons.AutoMirrored.Filled.BluetoothSearching
                             is LiveScaleUiState.Waiting -> Icons.Default.Bluetooth
                         },
                         contentDescription = null,
@@ -531,7 +549,7 @@ private fun LiveScaleCard(
                 Text(
                     text = rssiText,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 )
             }
 
@@ -543,12 +561,13 @@ private fun LiveScaleCard(
                 Text(
                     text = displayWeightText,
                     style = MaterialTheme.typography.displayLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
                     text = displayUnit.label,
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
             }
@@ -566,7 +585,7 @@ private fun LiveScaleCard(
                 Text(
                     text = "Última medição: ${FormatUtils.formatDateTime(latestMeasurement.timestampEpochMs)}",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 )
             }
         }
@@ -629,6 +648,7 @@ private fun MetricGridCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier
     ) {

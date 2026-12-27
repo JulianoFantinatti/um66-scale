@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -39,6 +40,7 @@ import com.um66scale.app.data.UserProfileEntity
 import com.um66scale.app.domain.BiologicalSex
 import com.um66scale.app.domain.FormatUtils
 import com.um66scale.app.ui.theme.ProfileAvatarColors
+import com.um66scale.app.ui.theme.um66TextFieldColors
 import java.time.LocalDate
 
 @Composable
@@ -49,13 +51,17 @@ fun ProfileEditorDialog(
 ) {
     var name by remember { mutableStateOf(initialProfile?.name ?: "") }
     var sex by remember { mutableStateOf(initialProfile?.biologicalSex() ?: BiologicalSex.MALE) }
-    var birthInput by remember {
+    var birthDigits by remember {
         mutableStateOf(
-            initialProfile?.let { FormatUtils.formatDate(it.toProfileInput().birthDate) } ?: "01/01/1990"
+            initialProfile?.let { FormatUtils.formatDateDigits(it.toProfileInput().birthDate) } ?: ""
         )
     }
     var heightInput by remember {
-        mutableStateOf(initialProfile?.heightCm?.let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() } ?: "175")
+        mutableStateOf(
+            initialProfile?.heightCm?.let {
+                if (it % 1.0 == 0.0) it.toInt().toString() else it.toString()
+            } ?: ""
+        )
     }
     var colorHex by remember {
         mutableLongStateOf(initialProfile?.avatarColorHex ?: ProfileAvatarColors.first())
@@ -77,7 +83,9 @@ fun ProfileEditorDialog(
                     value = name,
                     onValueChange = { name = it; errorMsg = null },
                     label = { Text("Nome") },
+                    placeholder = { Text("Ex: Tamires") },
                     singleLine = true,
+                    colors = um66TextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -85,27 +93,36 @@ fun ProfileEditorDialog(
                         FilterChip(
                             selected = sex == option,
                             onClick = { sex = option },
-                            label = { Text(option.labelPtBr) }
+                            label = { Text(option.labelPtBr) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
                         )
                     }
                 }
                 OutlinedTextField(
-                    value = birthInput,
-                    onValueChange = {
-                        birthInput = if (it.contains("/")) it.take(10) else FormatUtils.formatBrDateInput(it)
+                    value = birthDigits,
+                    onValueChange = { input ->
+                        birthDigits = input.filter { it.isDigit() }.take(8)
                         errorMsg = null
                     },
                     label = { Text("Nascimento (dd/mm/aaaa)") },
+                    placeholder = { Text("Ex: 05/08/1990") },
                     singleLine = true,
+                    visualTransformation = DateSlashVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = um66TextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = heightInput,
                     onValueChange = { heightInput = it.replace(",", "."); errorMsg = null },
                     label = { Text("Altura (cm)") },
+                    placeholder = { Text("Ex: 165") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    colors = um66TextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text("Cor do avatar", style = MaterialTheme.typography.labelMedium)
@@ -163,7 +180,7 @@ fun ProfileEditorDialog(
         confirmButton = {
             TextButton(onClick = {
                 val trimmed = name.trim()
-                val birthDate = FormatUtils.parseBrDate(birthInput)
+                val birthDate = FormatUtils.parseBrDigitsDate(birthDigits)
                 val height = heightInput.toDoubleOrNull()
                 when {
                     trimmed.isEmpty() -> errorMsg = "Informe o nome."

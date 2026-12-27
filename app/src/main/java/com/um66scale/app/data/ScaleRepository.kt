@@ -3,6 +3,7 @@ package com.um66scale.app.data
 import com.um66scale.app.ble.ParsedScalePacket
 import com.um66scale.app.domain.BodyCompositionCalculator
 import com.um66scale.app.domain.DisplayUnit
+import com.um66scale.app.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.ZoneId
@@ -75,6 +76,10 @@ class ScaleRepository(
 
     suspend fun setMismatchThresholdKg(thresholdKg: Double) {
         preferences.setMismatchThresholdKg(thresholdKg)
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        preferences.setThemeMode(mode)
     }
 
     suspend fun savePacketMeasurement(

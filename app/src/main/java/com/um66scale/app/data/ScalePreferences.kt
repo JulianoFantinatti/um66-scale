@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.um66scale.app.ble.OkOkBroadcastParser
 import com.um66scale.app.domain.DisplayUnit
+import com.um66scale.app.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -19,7 +20,8 @@ data class AppPrefs(
     val pairedScaleMac: String = OkOkBroadcastParser.DEFAULT_UM66_MAC,
     val activeProfileId: Long? = null,
     val displayUnit: DisplayUnit = DisplayUnit.KG,
-    val mismatchThresholdKg: Double = 4.0
+    val mismatchThresholdKg: Double = 4.0,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM
 )
 
 class ScalePreferences(private val context: Context) {
@@ -28,6 +30,7 @@ class ScalePreferences(private val context: Context) {
         val ACTIVE_PROFILE_ID = longPreferencesKey("active_profile_id")
         val DISPLAY_UNIT = stringPreferencesKey("display_unit")
         val MISMATCH_THRESHOLD_KG = doublePreferencesKey("mismatch_threshold_kg")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
     }
 
     val preferencesFlow: Flow<AppPrefs> = context.scaleDataStore.data.map { prefs ->
@@ -40,11 +43,19 @@ class ScalePreferences(private val context: Context) {
                 DisplayUnit.KG
             }
         } ?: DisplayUnit.KG
+        val themeMode = prefs[Keys.THEME_MODE]?.let { raw ->
+            try {
+                ThemeMode.valueOf(raw)
+            } catch (_: Exception) {
+                ThemeMode.SYSTEM
+            }
+        } ?: ThemeMode.SYSTEM
         AppPrefs(
             pairedScaleMac = mac.uppercase(),
             activeProfileId = prefs[Keys.ACTIVE_PROFILE_ID],
             displayUnit = unit,
-            mismatchThresholdKg = prefs[Keys.MISMATCH_THRESHOLD_KG] ?: 4.0
+            mismatchThresholdKg = prefs[Keys.MISMATCH_THRESHOLD_KG] ?: 4.0,
+            themeMode = themeMode
         )
     }
 
@@ -69,6 +80,12 @@ class ScalePreferences(private val context: Context) {
     suspend fun setMismatchThresholdKg(thresholdKg: Double) {
         context.scaleDataStore.edit { prefs ->
             prefs[Keys.MISMATCH_THRESHOLD_KG] = thresholdKg.coerceIn(1.0, 20.0)
+        }
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        context.scaleDataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = mode.name
         }
     }
 }

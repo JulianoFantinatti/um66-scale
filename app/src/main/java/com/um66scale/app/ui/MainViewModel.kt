@@ -17,6 +17,7 @@ import com.um66scale.app.data.MeasurementEntity
 import com.um66scale.app.data.ScaleRepository
 import com.um66scale.app.data.UserProfileEntity
 import com.um66scale.app.domain.DisplayUnit
+import com.um66scale.app.domain.ThemeMode
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -363,6 +364,16 @@ class MainViewModel(
         viewModelScope.launch {
             repository.setMismatchThresholdKg(threshold)
         }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            repository.setThemeMode(mode)
+        }
+    }
+
+    fun toggleLightDark(currentlyDark: Boolean) {
+        setThemeMode(if (currentlyDark) ThemeMode.LIGHT else ThemeMode.DARK)
     }
 
     fun openMeasurementDetail(measurement: MeasurementEntity) {

@@ -53,6 +53,7 @@ import com.um66scale.app.domain.DisplayUnit
 import com.um66scale.app.domain.FormatUtils
 import com.um66scale.app.ui.theme.EmeraldOk
 import com.um66scale.app.ui.theme.bmiCategoryColor
+import com.um66scale.app.ui.theme.um66TextFieldColors
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -181,6 +182,7 @@ fun MeasurementDetailSheet(
                     onValueChange = { customTag = it },
                     label = { Text("Nova tag") },
                     singleLine = true,
+                    colors = um66TextFieldColors(),
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -203,6 +205,7 @@ fun MeasurementDetailSheet(
                 label = { Text("Anotações da pesagem") },
                 minLines = 2,
                 maxLines = 4,
+                colors = um66TextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 

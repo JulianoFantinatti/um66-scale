@@ -26,6 +26,12 @@ enum class DisplayUnit(val label: String) {
     LB("lb")
 }
 
+enum class ThemeMode(val labelPtBr: String) {
+    SYSTEM("Automático"),
+    LIGHT("Claro"),
+    DARK("Escuro")
+}
+
 data class ProfileInput(
     val sex: BiologicalSex,
     val birthDate: LocalDate,

@@ -8,8 +8,10 @@ import java.util.Locale
 
 object FormatUtils {
     private const val KG_TO_LB = 2.20462262
-    private val ptBr = Locale("pt", "BR")
+    private val ptBr = Locale.forLanguageTag("pt-BR")
     private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", ptBr)
+    private val flexibleDateFormatter = DateTimeFormatter.ofPattern("d/M/yyyy", ptBr)
+    private val digitsDateFormatter = DateTimeFormatter.ofPattern("ddMMyyyy", ptBr)
     private val dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", ptBr)
     private val shortDateFormatter = DateTimeFormatter.ofPattern("dd/MM", ptBr)
     private val monthYearFormatter = DateTimeFormatter.ofPattern("MMMM 'de' yyyy", ptBr)
@@ -44,6 +46,8 @@ object FormatUtils {
 
     fun formatDate(date: LocalDate): String = date.format(dateFormatter)
 
+    fun formatDateDigits(date: LocalDate): String = date.format(digitsDateFormatter)
+
     fun formatDateTime(epochMs: Long): String {
         return Instant.ofEpochMilli(epochMs)
             .atZone(ZoneId.systemDefault())
@@ -64,9 +68,26 @@ object FormatUtils {
     }
 
     fun parseBrDate(input: String): LocalDate? {
+        val cleaned = input.trim()
         return try {
-            val cleaned = input.trim()
             LocalDate.parse(cleaned, dateFormatter)
+        } catch (_: Exception) {
+            try {
+                LocalDate.parse(cleaned, flexibleDateFormatter)
+            } catch (_: Exception) {
+                parseBrDigitsDate(cleaned)
+            }
+        }
+    }
+
+    fun parseBrDigitsDate(digits: String): LocalDate? {
+        val clean = digits.filter { it.isDigit() }
+        if (clean.length != 8) return null
+        return try {
+            val day = clean.substring(0, 2).toInt()
+            val month = clean.substring(2, 4).toInt()
+            val year = clean.substring(4, 8).toInt()
+            LocalDate.of(year, month, day)
         } catch (_: Exception) {
             null
         }

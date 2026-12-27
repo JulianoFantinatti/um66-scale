@@ -58,7 +58,7 @@ data class BackupBundle(
  */
 object BackupSerializer {
 
-    private val ptBr = Locale("pt", "BR")
+    private val ptBr = Locale.forLanguageTag("pt-BR")
     private val json = Json {
         prettyPrint = true
         ignoreUnknownKeys = true
